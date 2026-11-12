@@ -16,7 +16,7 @@ I'm just a Labubu. Buy more of me. Be on the lookout for my future movie.
 
 ***
 
-3e539fb2be154bb8ebf0f2b3d2596ed79e269d04e44fa72b8359826ad57e5956
+The block above the divider is the upstream project's original home page, preserved verbatim.
 
 ---
 
@@ -26,6 +26,14 @@ This wiki documents a fork of the upstream KiroCrew project. The fork has two ai
 
 1. Add full support for Muse as a provider, at parity with the existing backends, with any genuine capability difference labelled openly.
 2. Make every model choice in the codebase configurable instead of hardcoded.
+
+## Current status
+
+| Item | State |
+| --- | --- |
+| Phase 1 | Complete — gate passed 2026-11-12 |
+| Phase 2 | In progress |
+| Active blocker | [PR #25](https://github.com/prinny/KiroCrew/pull/25) — changes requested; blocked on the website iframe patch rework tracked in [Issue #26](https://github.com/prinny/KiroCrew/issues/26) |
 
 ## How this project is run
 
@@ -45,11 +53,30 @@ Work is done by agents under maintainer direction and approval, and that is docu
 
 ## Pages
 
-- [[Roadmap]] — phases and milestones
+### Start here
+
+- [[Roadmap]] — phases, states, and gate dates
 - [[Workflow]] — how work flows from issue to merge
 - [[AI-DLC-and-SDLC]] — the lifecycle, Definition of Ready, Definition of Done
-- [[Security-and-Scanning]] — the scanning programme and CI hardening principles
-- [[Provider-Architecture]] — what is known about the provider and backend seams
-- [[Upstream-Sync]] — how upstream changes are adopted
-- [[Decision-Log]] — index of decision records
+
+### Decisions
+
+- [[Decision-Log]] — dated record of every recorded decision
 - [[ADR-Index]] — architecture decision records
+
+### Architecture
+
+- [[Provider-Architecture]] — the provider and backend seams as established by the Phase 1 reviews
+- [[Configurable-Models]] — where each model surface is configured today
+
+### Evidence
+
+- [[Validation-Evidence-Index]] — one row per validated pull request
+- [[PR-25-Validation-Evidence]] — validation evidence for PR #25
+
+### Operations
+
+- [[Security-and-Scanning]] — the scanning programme and CI hardening state
+- [[Upstream-Sync]] — how upstream changes are adopted
+- [[Development-Environment]] — the development pod: creation, inspection, teardown
+- [[Retrospectives]] — phase retrospectives

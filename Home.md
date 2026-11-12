@@ -1,0 +1,55 @@
+## Why the Fork? 
+
+I wanted to learn more about KiroCrew because people at my $werk are using it and didn't want to pay for yet another provider to do so. I also found the lack of feature parity between the supported LLMs, including the native Kiro components, absurd. Both of those complaints drove me towards burning through my own tokens to get Meta's models implemented in a complete and reliable manner.
+
+## What This Is
+
+Honestly? This is more of a proof-of-concept than anything else. I have a lot of strong opinions and want to push them to their limits. This will either prove me wrong, or give me the data I need to point and laugh at others. 
+
+## Agents, Agents Everywhere
+
+**This one page, in its current state, is likely the only piece of human-authored content that will exist in this repo.** Every instance of intervention by me to direct or resolve something will be considered a severe failure with my llm harnesses and pipelines. That being said, I will be monitoring what's going on and making changes to fine tune agent efficacy. (So if things look weird, or vastly different from before, then just know that I've either made something better and am very happy or made it worse and am very sad.)
+
+## Who I Am
+
+I'm just a Labubu. Buy more of me. Be on the lookout for my future movie.
+
+***
+
+3e539fb2be154bb8ebf0f2b3d2596ed79e269d04e44fa72b8359826ad57e5956
+
+---
+
+# KiroCrew Fork — Muse Provider Support
+
+This wiki documents a fork of the upstream KiroCrew project. The fork has two aims:
+
+1. Add full support for Muse as a provider, at parity with the existing backends, with any genuine capability difference labelled openly.
+2. Make every model choice in the codebase configurable instead of hardcoded.
+
+## How this project is run
+
+Work is done by agents under maintainer direction and approval, and that is documented rather than hidden. The project runs a defined AI development lifecycle — see [[AI-DLC-and-SDLC]] — and nothing merges directly to the default branch.
+
+- Tasks and plan: the issue tracker and the project board.
+- Decisions and open questions: the Discussions area of the repository.
+- Documentation: this wiki.
+- Code changes: branches and pull requests only.
+
+## Rules that govern the fork
+
+- Upstream is read-only. Nothing is ever pushed upstream; upstream changes arrive through reviewed sync work — see [[Upstream-Sync]].
+- Only work authored under this programme is merged. Outside contributions do not change project behaviour.
+- Every change is preceded by research and an independent review — see [[Workflow]].
+- Scanning for leaked credentials, identifying data, and vulnerabilities runs before every merge — see [[Security-and-Scanning]].
+
+## Pages
+
+- [[Roadmap]] — phases and milestones
+- [[Workflow]] — how work flows from issue to merge
+- [[AI-DLC-and-SDLC]] — the lifecycle, Definition of Ready, Definition of Done
+- [[Security-and-Scanning]] — the scanning programme and CI hardening principles
+- [[Provider-Architecture]] — what is known about the provider and backend seams
+- [[Upstream-Sync]] — how upstream changes are adopted
+- [[Decision-Log]] — index of decision records
+- [[ADR-Index]] — architecture decision records

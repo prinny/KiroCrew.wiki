@@ -190,9 +190,18 @@ IFRAME_RESULT {"probe":"iframe-disabled-load","happyDomVersion":"20.11.6","setti
 
 Verdict: the frame/iframe test scope — 28 files, 575 tests — run in
 a single pass against the 21.0.4 install gives 572 passed and 3
-failed. All 3 failures are in the frame relay suite: frames that load
-by URL never boot, so the init-message relay and its fallback never
-run. Controls on 20.11.6 attribute the failures to the missing
+failed. All 3 failures are in the frame relay suite
+(`src/appFrame/frameRelay.test.ts`). As recorded in the run output:
+in 'a frame whose document boots stays on its URL and gets init with
+its relay' and in 'without a document, the frame loads its URL and
+never falls back', the init message expected at the frame was never
+sent (the assertions found `undefined`); in 'a URL load that never
+boots (a proxy login page) falls back to srcdoc', the srcdoc
+fallback was never set (the element's srcdoc stayed empty). The
+mechanism is the §7 behaviour: on the unpatched library under this
+project's settings, a disabled iframe load emits an error event and
+no load event, so the load these tests wait on never completes as a
+load. Controls on 20.11.6 attribute the failures to the missing
 postinstall patch, not to the new version: with the patch applied the
 same suite passes 35/35, and without it the same 3 tests fail
 identically.
@@ -200,6 +209,17 @@ identically.
 ```text
  Test Files  1 failed | 27 passed (28)
       Tests  3 failed | 572 passed (575)
+```
+
+Recorded failure lines from the scope run (ANSI codes stripped):
+
+```text
+× a frame whose document boots stays on its URL and gets init with its relay 180ms
+× a URL load that never boots (a proxy login page) falls back to srcdoc 11ms
+× without a document, the frame loads its URL and never falls back 3ms
+AssertionError: expected undefined to match object { capability: 'cap', …(2) }
+AssertionError: expected '' to be '<meta http-equiv="Content-Security-Po…' // Object.is equality
+AssertionError: expected undefined to match object { type: 'init', …(2) }
 ```
 
 Controls, frame relay suite on 20.11.6:

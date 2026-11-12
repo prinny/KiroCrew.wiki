@@ -116,8 +116,8 @@ session has none. That is what makes the full credential chain —
 profiles, `credential_process`, SSO, assume-role, and the raw IAM triple
 including the session token — supportable by design rather than by
 exception. The design, the catalogue discovery, and the scope are
-tracked in the native Bedrock provider issue; the approach is announced
-in the Discussions area of the repository.
+tracked in [Issue #35](https://github.com/prinny/KiroCrew/issues/35); the approach is announced
+in [Discussion #38](https://github.com/prinny/KiroCrew/discussions/38).
 
 ## Live proof
 

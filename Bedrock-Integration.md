@@ -20,7 +20,7 @@ way its section describes, and no other way works.
 **Status: in design; not yet available.** This section describes the
 design and its credential posture so operators can prepare accounts and
 profiles ahead of the build. The build is tracked in the native Bedrock
-provider issue in the repository's issue tracker.
+provider issue in the repository's issue tracker: [Issue #35](https://github.com/prinny/KiroCrew/issues/35). The approach is announced in [Discussion #38](https://github.com/prinny/KiroCrew/discussions/38).
 
 ### What it is
 

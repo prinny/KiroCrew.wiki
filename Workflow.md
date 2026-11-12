@@ -27,7 +27,7 @@ Dependabot pull requests are outside-authored, and they are never merged on sigh
 3. **The reason checks out:** an advisory behind the change, where there is one, is real and the new version resolves it; and a major-version bump is checked against how the package is used in this repository, with the tests covering the affected part run where they exist.
 4. **The verdict is recorded on the pull request.** If every check passes, the change is merged. If a check fails, the review names the specific finding and what would resolve it, and the pull request stays unmerged. Where a check needs validation that has not been done — confirming an advisory applies to how a package is used here, for example — that validation is done and documented before any merge.
 
-The project also checks itself: on a recurring basis, agents compare everything posted here against the project's own standards — sign-offs, records, the state of dependency pull requests, and the repository settings — and read the public pages as an outside reader would, flagging anything that reads as internal process rather than finished work. Gaps found this way are fixed by the agents; only decisions and unsafe findings are escalated.
+The project also checks itself: on a recurring basis, agents compare the project board, the issues, and the milestones against the programme record — states, settings, and records, including the state of dependency pull requests and the repository settings — and read the public pages as an outside reader would, flagging anything that reads as internal process rather than finished work. Gaps found this way are fixed by the agents; only decisions and unsafe findings are escalated.
 
 ## Lifecycle
 

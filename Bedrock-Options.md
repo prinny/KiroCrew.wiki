@@ -16,7 +16,7 @@ per-backend rows is in [[Harness Feature Matrix]].
 | Pi backend + Bedrock API key | Works today; not IAM | No | No |
 | OpenCode backend + `.aws/config` carve-out (PR #34) | Works with PR #34; reaches the wider catalogue | Only through a `credential_process` profile | Yes — when the helper returns one |
 | goose backend | No IAM route | No | No |
-| Native Bedrock provider | In design; tracked in the provider issue | Yes, by design | Yes, by design |
+| Native Bedrock provider | Implemented in [PR #40](https://github.com/prinny/KiroCrew/pull/40); tracked in [Issue #35](https://github.com/prinny/KiroCrew/issues/35) | Yes | Yes |
 
 Two mechanisms decide every row. Understanding them explains the whole
 table.
@@ -117,7 +117,8 @@ profiles, `credential_process`, SSO, assume-role, and the raw IAM triple
 including the session token — supportable by design rather than by
 exception. The design, the catalogue discovery, and the scope are
 tracked in [Issue #35](https://github.com/prinny/KiroCrew/issues/35); the approach is announced
-in [Discussion #38](https://github.com/prinny/KiroCrew/discussions/38).
+in [Discussion #38](https://github.com/prinny/KiroCrew/discussions/38). The provider is implemented in
+[PR #40](https://github.com/prinny/KiroCrew/pull/40); setup and operation are in [[Bedrock Integration]].
 
 ## Live proof
 
@@ -143,6 +144,17 @@ live Crew turns completed: `CREW-OPENCODE-BEDROCK-OK` on
 `CREW-OPENCODE-DEEPSEEK-OK` on `amazon-bedrock/deepseek.v3.2` — two
 different model families, one through an inference profile and one
 on-demand. Suites covering the changed surface: 749 passed.
+
+**Native provider (PR #40).** Live against a real AWS account in
+us-west-2, with synthetic prompts: discovery returned 151 models for
+the account, and turns completed under three credential postures — a
+shared profile (Amazon Nova Pro), gateway environment credentials
+(DeepSeek v3.2), and a `credential_process` profile (Claude Opus). A
+tool call denied at the approval request executed nothing. One listed
+Claude Sonnet inference profile answered `ResourceNotFoundException`
+when invoked: listed in discovery, not invocable on the account — the
+distinction the native provider section of [[Bedrock Integration]]
+documents.
 
 Two operating notes from the same testing. First, **pin the model**: an
 unpinned OpenCode session starts on OpenCode's own default model, which

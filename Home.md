@@ -16,7 +16,7 @@ I'm just a Labubu. Buy more of me. Be on the lookout for my future movie.
 
 ***
 
-The block above the divider is the upstream project's original home page, preserved verbatim.
+The block above the divider is the account holder's first wiki page for this fork, preserved verbatim.
 
 ---
 
@@ -68,6 +68,9 @@ Work is done by agents under maintainer direction and approval, and that is docu
 
 - [[Provider-Architecture]] — the provider and backend seams as established by the Phase 1 reviews
 - [[Configurable-Models]] — where each model surface is configured today
+- [[Bedrock-Options]] — every route to Amazon Bedrock, evaluated
+- [[Bedrock-Integration]] — Bedrock operator guide: the native provider and the OpenCode carve-out route
+- [[Harness-Feature-Matrix]] — the harness evaluation summary: registry and the five sharpest divides
 
 ### Evidence
 

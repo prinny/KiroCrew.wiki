@@ -14,6 +14,9 @@
 
 - [[Provider-Architecture]]
 - [[Configurable-Models]]
+- [[Bedrock-Options]]
+- [[Bedrock-Integration]]
+- [[Harness-Feature-Matrix]]
 
 **Evidence**
 

@@ -1,6 +1,6 @@
 # Evidence — KiroCrew PR #25 — Iframe
 
-Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` · Pipeline run: 43216834852
+Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` · Pipeline run: 43219363410
 
 ## Claim 13: Iframe behaviour on 20.11.6 (unpatched)
 
@@ -30,14 +30,14 @@ IFRAME_RESULT {"probe":"iframe-disabled-load","happyDomVersion":"21.0.4","settin
 
 ## Claim 15: Iframe behaviour on 20.11.6 (patched)
 
-**Result: MISMATCH.** Disabled-iframe behaviour on happy-dom 20.11.6 with the postinstall patch applied: iframe error events = 1, load events = 0, console reports the failure: true.
+**Result: MATCH.** Disabled-iframe behaviour on happy-dom 20.11.6 with the postinstall patch applied: iframe error events = 0, load events = 1, console reports the failure: false.
 
 | | |
 |---|---|
 | Expected | error events 0, load events 1 |
-| Observed | error events 1, load events 0 |
+| Observed | error events 0, load events 1 |
 
 ```text
-IFRAME_RESULT {"probe":"iframe-disabled-load","happyDomVersion":"20.11.6","settings":"repo-settings (disableIframePageLoading + handleDisabledFileLoadingAsSuccess)","iframeErrorEvents":1,"iframeLoadEvents":0,"consoleMentionsIframeFailure":true,"consoleExcerpt":"NotSupportedError: Failed to load iframe page \"http://localhost:6778/frame.html\". Iframe page loading is disabled.\n    at #loadPage (fi
+IFRAME_RESULT {"probe":"iframe-disabled-load","happyDomVersion":"20.11.6","settings":"repo-settings (disableIframePageLoading + handleDisabledFileLoadingAsSuccess)","iframeErrorEvents":0,"iframeLoadEvents":1,"consoleMentionsIframeFailure":false,"consoleExcerpt":""}
 ```
 

@@ -1,6 +1,6 @@
 # Evidence — KiroCrew PR #25 — Website
 
-Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` · Pipeline run: 43216834852
+Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` · Pipeline run: 43219363410
 
 ## Claim 19: CI-mode install of the PR tree
 
@@ -22,7 +22,7 @@ npm error code 1
 npm error path [redacted]/work/ci-install/website
 npm error command failed
 npm error command sh -c node scripts/patch-happy-dom-iframe.mjs
-npm error A complete log of this run can be found in: [redacted]/.npm/_logs/2026-11-12T12_21_02_878Z-debug-0.log
+npm error A complete log of this run can be found in: [redacted]/.npm/_logs/2026-11-12T12_39_19_276Z-debug-0.log
 EXIT_CODE=1
 ```
 

@@ -2,14 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Repository | prinny/KiroCrew |
+| Repository | https://github.com/prinny/KiroCrew |
 | Pull request | [#25](https://github.com/prinny/KiroCrew/pull/25) |
 | Head SHA | `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` |
 | Package | happy-dom |
 | Bump | 20.11.6 → 21.0.4 |
-| Pipeline run | 43216834852 |
-| Result | **not-clean** — 19/23 claims matched |
-| Generated | 2026-11-12T12:24:23.628Z |
+| Pipeline run | 43219363410 |
+| Result | **clean** — 23/23 claims matched |
+| Generated | 2026-11-12T12:42:20.070Z |
 
 ## Verdict
 
@@ -29,10 +29,10 @@
 | 12 | Cookie scope on 21.0.4 (repo-settings) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Cookie#claim-12-cookie-scope-on-2104-repo-settings) |
 | 13 | Iframe behaviour on 20.11.6 (unpatched) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe#claim-13-iframe-behaviour-on-20116-unpatched) |
 | 14 | Iframe behaviour on 21.0.4 (unpatched) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe#claim-14-iframe-behaviour-on-2104-unpatched) |
-| 15 | Iframe behaviour on 20.11.6 (patched) | MISMATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe#claim-15-iframe-behaviour-on-20116-patched) |
-| 16 | Postinstall patch on 21.0.4 (normal) | MISMATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-16-postinstall-patch-on-2104-normal) |
-| 17 | Postinstall patch on 21.0.4 (CI) | MISMATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-17-postinstall-patch-on-2104-ci) |
-| 18 | Postinstall patch on 20.11.6 (apply) | MISMATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-18-postinstall-patch-on-20116-apply) |
+| 15 | Iframe behaviour on 20.11.6 (patched) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe#claim-15-iframe-behaviour-on-20116-patched) |
+| 16 | Postinstall patch on 21.0.4 (normal) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-16-postinstall-patch-on-2104-normal) |
+| 17 | Postinstall patch on 21.0.4 (CI) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-17-postinstall-patch-on-2104-ci) |
+| 18 | Postinstall patch on 20.11.6 (apply) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch#claim-18-postinstall-patch-on-20116-apply) |
 | 19 | CI-mode install of the PR tree | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Website#claim-19-ci-mode-install-of-the-pr-tree) |
 | 20 | Affected test scope on the PR head tree | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Website#claim-20-affected-test-scope-on-the-pr-head-tree) |
 | 21 | Control: frame relay on 20.11.6 (unpatched) | MATCH | [evidence](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Website#claim-21-control-frame-relay-on-20116-unpatched) |
@@ -45,13 +45,13 @@ The captured output behind every claim is on this subject's subpages, one per cl
 
 | Page | SHA-256 |
 |---|---|
-| [Evidence-PR-25-SSRF](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-SSRF) | `720129c2b61878e05207fd2077d9821434e95c7a649c907fdacba137c36ef570` |
-| [Evidence-PR-25-ESM](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-ESM) | `835b27845308e7de54738fb3f8ea5b8051a974d14ee345a8ad4ab63b43a8906b` |
-| [Evidence-PR-25-Cookie](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Cookie) | `c83452dfa13961ee34a68e75f35b848a69dda8554d31aeb23629ae272c4ef3b0` |
-| [Evidence-PR-25-Iframe](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe) | `18b90bb6f9d8349ab0bb5c2d5afd37ba0d9cfe69fcf172617216011c3bea646f` |
-| [Evidence-PR-25-Patch](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch) | `01270b1ad38431c6a30f17c89506beddb5bdccaf64e7de2f981195205b5c625c` |
-| [Evidence-PR-25-Website](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Website) | `925d4bb3bb884f45c625a48277ce5607c7dbc21442dbbecf1934df209d6530af` |
-| [Evidence-PR-25-Diff-Scan](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Diff-Scan) | `f245b53397244f5dc0bd70e0c36329b19a5676dbb9e5fc6ea68237fd9a81dbb5` |
+| [Evidence-PR-25-SSRF](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-SSRF) | `c3fbc851d79aeb29a572161aad1c184758b17cda3890d3e635338011f6801daa` |
+| [Evidence-PR-25-ESM](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-ESM) | `f8a6898fb93fe8af51095975af71184cdeaae63c885184bf0a5a77b80d03aed4` |
+| [Evidence-PR-25-Cookie](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Cookie) | `7e011c0ba2042eee8e1df198b9980dbfcda5b2788c55f9439242fcac7eaeba2b` |
+| [Evidence-PR-25-Iframe](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Iframe) | `98d950c71fdfb5eb4495481b5d429078bfd338259e2059cbbcbc28dec7387174` |
+| [Evidence-PR-25-Patch](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Patch) | `d93701696dda2268520d153adf7ddb5efda428cf07269d9db55797f1bde2e353` |
+| [Evidence-PR-25-Website](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Website) | `abb4fcb9af496ec2e3b1ec885b13d46f8981294c14a2c058f7edbb47e3322e42` |
+| [Evidence-PR-25-Diff-Scan](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25-Diff-Scan) | `94de2411e58bb80b450a96e5acd4dc076f8e639d42b7920cf7e1a712a8fc6d48` |
 
 <sub>Generated by the validation pipeline from captured command output. Every claim above links to the subpage section carrying the output it rests on.</sub>
-<!-- pipeline-verification: run=43216834852 head=6fa0a6f3d1c42b6879825e11079e19a6af4a074c result=not-clean digest=b9d524343ce46a8c4728776586e4b6c0161e823eb523e5abd7fc73f46677bc86 -->
+<!-- pipeline-verification: run=43219363410 head=6fa0a6f3d1c42b6879825e11079e19a6af4a074c result=clean digest=67e72c09c16d4fce85a1c3d2fcc451ab5b416b1e6532fb2b8173104f8a699dd7 -->

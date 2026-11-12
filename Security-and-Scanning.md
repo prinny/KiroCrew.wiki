@@ -6,21 +6,17 @@
 - Credentials never appear in code, issues, discussions, or documentation. Examples in documentation use reserved documentation addresses or omit addresses entirely.
 - Bugs and scan findings are described only after a sensitive-data screen; where a finding involves sensitive detail, the public record describes the class of problem and the fix, not the data.
 
-## The scanning programme
+## In place today
 
-A repeatable scan runs locally before every push and in CI on every pull request. It covers:
+- **Local pre-publication scan.** Every outbound text and commit is scanned locally before it is posted or pushed. The scan combines a private term list with generic detectors for credentials, IP addresses, e-mail addresses, home paths, and internal hostnames. A blocking finding stops the post or push.
+- **Review-gate check on pull requests.** A required status check, introduced by PR #27, verifies that a pull request carries its validation evidence: an evidence comment whose marker matches the pull request head, and a wiki evidence page for the change (indexed from [[Validation-Evidence-Index]]).
+- **Platform protections.** GitHub secret scanning, push protection, and Dependabot security updates are enabled on the fork.
 
-1. **Leaked credentials** — secret scanning in the editor, pre-push, and by the platform's push protection.
-2. **Identifying or internal data** — a project-specific term and pattern scan over everything about to be published.
-3. **Vulnerabilities** — dependency auditing for the project's languages, plus platform dependency alerts.
-4. **Hardening checks** — workflow permissions, pinned dependencies, and configuration review.
+## Adopted target — not yet in force
 
-Findings are triaged in writing: a blocking finding stops a merge; a non-blocking finding becomes an issue with a rationale.
+The following are adopted as targets in Issues #8 and #9, which are open. They are **not yet in force**, and this page does not present them as operating facts:
 
-## GitHub Actions hardening
+- **The completed repeatable scanning pipeline** (Issue #8): the local scan and the pull request gate above are the first pieces of it; the full pipeline, running the complete control set in CI on every pull request, remains to be built.
+- **The Actions hardening list** (Issue #9): every action pinned to a full commit SHA, and workflow permissions defaulting to least privilege, widened per job only where required. The fork inherited the upstream project's workflows, and those workflows have not yet been audited against this list. The review-gate workflow is the fork's own addition and is the first workflow written to the target standard.
 
-- Every action is pinned to a full commit SHA, with a reviewed update process.
-- Workflow permissions default to read-only and are widened per job only where required.
-- Pull requests from forks run with no secrets and cannot approve or merge.
-- Cloud access, where unavoidable, uses short-lived federated credentials instead of stored secrets.
-- Build provenance and attestation are adopted where the platform supports them, with the adoption state recorded in the CI hardening issue.
+Findings from any scan are triaged in writing: a blocking finding stops a merge; a non-blocking finding becomes an issue with a rationale.

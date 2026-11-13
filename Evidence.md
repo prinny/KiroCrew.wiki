@@ -4,3 +4,4 @@ Validation evidence for this repository, published by the validation pipeline an
 
 ## Subjects
 - [KiroCrew PR #25](Evidence-PR-25) — happy-dom 20.11.6 → 21.0.4; head `6fa0a6f`; result **clean**
+- [KiroCrew PR #32](Evidence-PR-32) — native Meta Model API provider; head `eb4c9e1`; result **not-clean**

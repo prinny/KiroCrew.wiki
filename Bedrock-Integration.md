@@ -245,6 +245,185 @@ spawn, `~/.aws/credentials` stayed unreadable, and planted
 `AWS_SECRET_ACCESS_KEY` / `AWS_SESSION_TOKEN` environment values
 remained scrubbed from every spawn.
 
+## Solution 3 — Local router (LiteLLM loopback, OpenAI-compatible)
+
+**Status: documented and verified live.** The approach is announced in [Discussion #43](https://github.com/prinny/KiroCrew/discussions/43); the work is tracked in [Issue #37](https://github.com/prinny/KiroCrew/issues/37). No Crew code changes are involved.
+
+### What it is
+
+A small local server — this guide uses LiteLLM, and any
+OpenAI-compatible gateway works — listens on the loopback interface
+only and sits between a Crew harness and the provider:
+
+```text
+Crew session ──(OpenAI-compatible HTTP, local key)──▶ local router ──(provider's real auth)──▶ provider
+```
+
+The router speaks the OpenAI shape on the client side and the
+provider's native API on the upstream side. For Bedrock, that means it
+signs and forwards to the Bedrock APIs with the operator's own AWS
+credentials. The same pattern fronts any provider the router supports:
+swap the router's model entries and its credential source, and nothing
+on the Crew side changes except model names.
+
+### Setup — the router
+
+Install the router in its own virtual environment, separate from the
+Crew tree:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install "litellm[proxy]"
+```
+
+Its configuration is the whole model surface. One entry per model:
+`model_name` is the name clients use, and `litellm_params.model` is the
+provider's own identifier, prefixed with the provider route:
+
+```yaml
+model_list:
+  - model_name: nova-pro
+    litellm_params:
+      model: bedrock/us.amazon.nova-pro-v1:0
+      aws_region_name: us-west-2
+  - model_name: deepseek-v3-2
+    litellm_params:
+      model: bedrock/deepseek.v3.2
+      aws_region_name: us-west-2
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+```
+
+Start the router from a shell where its credentials and its own local
+key resolve, bound to loopback only:
+
+```bash
+export AWS_PROFILE=default
+export AWS_REGION=us-west-2
+export LITELLM_MASTER_KEY="<router local key>"
+exec .venv/bin/litellm --config config.yaml --host 127.0.0.1 --port 4000
+```
+
+Smoke-test the router directly — its model list and one chat call must
+answer — before involving Crew. Start order in operation is router
+first, then the Crew gateway; adding a model is one entry in the
+router configuration and one entry in the client provider
+configuration below, followed by a router restart.
+
+### Credential posture
+
+- **Credentials are resolved router-side only.** The router process
+  resolves the provider's credential chain from the provider's own
+  store — for AWS, the profile files, an SSO cache, a
+  `credential_process` helper, or the environment supplied to the
+  router process itself. Long-lived keys, temporary credentials with a
+  session token, and SSO profiles all work in their usual forms.
+- **No credential values in any configuration file.** Files hold names
+  and references only: a profile name, an `os.environ/…` reference.
+  Values live in the provider's own store and in the router process.
+- **Loopback binding is part of the posture.** The router holds real
+  provider credentials; it binds `127.0.0.1` only and must never be
+  reachable off the host.
+- **The local key is the router's own invention.** Clients present it
+  to talk to the localhost process; it unlocks nothing else. Rotating
+  a provider credential means rotating it in the provider's own store
+  and restarting the router; rotating the local key means updating the
+  client configuration to match.
+
+### Crew-side wiring
+
+The proven wiring uses the OpenCode backend with a custom provider.
+Register the provider in the **global OpenCode configuration file**
+(`~/.config/opencode/opencode.json`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "router": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local Router (LiteLLM)",
+      "options": { "baseURL": "http://127.0.0.1:4000/v1", "apiKey": "<router local key>" },
+      "models": {
+        "nova-pro": { "name": "Bedrock Nova Pro via router", "limit": { "context": 300000, "output": 4096 } },
+        "deepseek-v3-2": { "name": "Bedrock DeepSeek V3.2 via router", "limit": { "context": 164000, "output": 4096 } }
+      }
+    }
+  }
+}
+```
+
+Two details in that file are load-bearing:
+
+- **Use the global configuration file for the provider definition.**
+  Under Crew's ACP mode, the ACP child loads that file and registers
+  the provider. Defining the same provider through
+  `OPENCODE_CONFIG_CONTENT` does not register it for an ACP session:
+  the model is not found, and the session falls back to the backend's
+  default model.
+- **Set `limit` per model to the model's real sizes.** The harness
+  otherwise asks for a catalogue default maximum that can exceed a
+  model's output limit, and the upstream provider rejects the call.
+
+Then select the backend and run with the model pinned:
+
+```bash
+kirocrew config set agent.acp_backend opencode
+kirocrew config set agent.env '{}'
+kirocrew gateway
+kirocrew chat --model router/nova-pro -m "your prompt"
+```
+
+No AWS names are needed in Crew configuration at all. **Pin the
+model** (`--model`, or the configured default): an unpinned session
+takes the harness's own hosted default model, which is a different
+service — the session does not error, it simply does not use the
+router.
+
+### Verified behaviour
+
+Through a Crew session with this wiring: a session completed through
+the router to Amazon Nova Pro on Bedrock, while the spawned harness
+child held no AWS variables at all — `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, and `AWS_PROFILE` were
+all absent from its environment, and the credentials file was masked
+from it. The session completed because signing happens in the router
+process, not in the child.
+
+### Limits
+
+- **An extra moving part.** A separate process to install, start, and
+  restart, on the path of every model call. When it is down, sessions
+  fail at call time; an upstream error can surface through it in a form
+  that looks like a model failure.
+- **The agent loop still belongs to the harness.** The router moves
+  inference, not agency: tool calling, approvals, and session handling
+  remain whatever the harness does with an OpenAI-shaped stream, and a
+  harness fallback can mask the router entirely.
+- **Translation loss through the OpenAI shape.** Requests and
+  responses are translated twice. Provider capabilities with no
+  OpenAI-shape equivalent — Bedrock guardrail configuration and
+  traces, provider reasoning controls, cache placement, per-provider
+  refusal signals — are dropped or approximated. What survives is the
+  common denominator: messages, tool calls, and usage counts.
+- **Cost and usage mapping is approximate.** The router reports usage
+  and cost from its own price table, translated from the provider's
+  token counts. Inference-profile pricing and provider-side discounts
+  do not survive the mapping; AWS billing remains the only true bill.
+- **Model metadata is operator-declared.** Context windows and output
+  limits in the client configuration are taken on trust, with no live
+  discovery feeding the picker, unlike a native provider's catalogue
+  calls.
+- **A process boundary, on one host.** Anything that can read the
+  router process or the provider's credential files has the
+  credentials. Loopback binding and a local-only router key are the
+  whole defence — a single-operator, single-host pattern, not a
+  multi-tenant gateway design.
+
 ## Also available today — the Claude profile route
 
 For Claude models specifically, the Claude backend reaches Bedrock with

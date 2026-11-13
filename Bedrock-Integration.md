@@ -424,6 +424,197 @@ process, not in the child.
   whole defence — a single-operator, single-host pattern, not a
   multi-tenant gateway design.
 
+## Solution 4 — Custom backend registration, with the Bedrock ACP adapter (PR #44)
+
+**Status: implemented in [PR #44](https://github.com/prinny/KiroCrew/pull/44) — available once that change lands.** The build is tracked in [Issue #36](https://github.com/prinny/KiroCrew/issues/36); the approach is announced in [Discussion #45](https://github.com/prinny/KiroCrew/discussions/45).
+
+### What it is
+
+A generic mechanism, not a Bedrock feature: an external ACP agent
+becomes a selectable backend through one configuration declaration,
+with no per-backend code in the fork. A dynamic registry parses and
+validates each declaration at config load; one generic implementation
+then answers for the registered id at the existing seams —
+selectability, routing and permission answers, a generic spawn
+adapter, synthesised host-auth declarations, a generic install probe
+(the declared command is probed, and the declared hint is the remedy
+shown when it is missing), the backend card, declared capabilities,
+and the session MCP projection. Registration fails closed: a
+malformed entry is refused with a message naming the backend id and
+the offending key (never a value), valid sibling entries still
+register, and an id removed from configuration stops being a backend
+on the next load. A registered backend's session persists under its
+own id.
+
+The backend card reads the declaration: lines the declaration answers
+are reported from it, and every other line is reported as not measured
+rather than as a measured absence. Undeclared capabilities default to
+the safe answer — not supported.
+
+The Bedrock ACP adapter is the mechanism's first consumer, and its
+entire footprint in the fork is the one configuration entry below.
+There is no Bedrock-specific core code.
+
+### Register a backend: the `agent.custom_backends` shape
+
+Declare each backend under `agent.custom_backends`, an object mapping
+a backend id to its declaration, then select the id with
+`agent.acp_backend` exactly like a built-in (the member and per-agent
+backend settings take it too). The worked example is the Bedrock
+registration:
+
+```json
+{
+  "agent": {
+    "custom_backends": {
+      "bedrock": {
+        "label": "Bedrock (ACP adapter)",
+        "command": "kirocrew-bedrock-acp",
+        "args": ["--region", "us-west-2"],
+        "install_hint": "pip install kirocrew-bedrock-acp",
+        "env": { "AWS_PROFILE": "default" },
+        "permission": {
+          "kind": "session_config",
+          "option_id": "approval_mode",
+          "value": "promptUnmatched"
+        },
+        "mcp": "array",
+        "credentials": { "posture": "adapter_chain", "reads": ["~/.aws"] },
+        "capabilities": { "model_option_id": "model", "report_usage": true }
+      }
+    }
+  }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `command` | The program to spawn: a bare name searched on `PATH`, or a path. Required. There is no shell. |
+| `args` | Arguments passed verbatim. |
+| `label` | The name the panel and session records show. Defaults to the id. |
+| `install_hint` | The command or text shown when `command` is not found. |
+| `protocol_version` | The ACP protocol version to open the handshake with. Default `1`. |
+| `env` | Environment bindings for the adapter process only — under the environment rules below. |
+| `permission.kind` | How the backend's asking is established. `session_config`: Crew sets the named ACP config option (`option_id`, `value`) at session start and verifies the adapter advertises it. `seeded`: the `seed_env` bindings are written into the child's environment at spawn; with a `verify` block (`source: "config_option"`, `id`, `value`) Crew also reads the named option back off the session response and refuses the session when it does not carry the required value. `asks`: neither — the adapter's own asking is trusted, as declared. `session_config` and verified `seeded` sessions run under the sandbox credential mask, like every enforced backend; the other postures do not. |
+| `mcp` | `array` (default): the session's MCP servers are delivered on the `session/new` `mcpServers` array through the shared projection, with a server the registration narrows per tool withheld whole. `withheld`: no MCP servers are delivered. |
+| `credentials.posture` | `masked` (default): the sandbox mask hides the credential stores; `credentials.leaves` names this backend's own credential files (home-relative), which are fenced from the agent and spared for its own child, and `credentials.exposed_leaves` names masked files re-exposed read-only — a leaf that sits under nothing the mask hides is dropped, never honoured. `adapter_chain`: no mask; the adapter resolves its own provider's credential chain from the host, and `credentials.reads` declares what it reads, for the backend card and the audit trail — the declaration grants nothing. |
+| `credentials.sign_in_hint` | The sign-in remedy the panel shows for this backend. |
+| `capabilities.model_option_id` | The ACP config option that carries the model choice, when the adapter has one; model switching then goes through `session/set_config_option`. Empty means no model surface. |
+| `capabilities.effort_option_id` | The config option that carries effort, when the adapter has one. |
+| `capabilities.report_usage` | Whether the adapter returns per-prompt usage. |
+
+### The environment rules
+
+The `env` bindings are the security core of the surface, and they are
+refusals, not conventions:
+
+- A name the spawn scrub removes is refused outright — a binding the
+  scrub would silently eat is never accepted.
+- A credential-shaped name (`..._KEY`, `..._TOKEN`, `..._SECRET`,
+  ...) is accepted only as a `secret://` vault reference, never as
+  plaintext. A reference is resolved from the vault at spawn; one the
+  vault cannot answer fails the spawn closed, naming the variable.
+- Crew-owned names are refused in every form.
+- The AWS credential names are refused in every form: no AWS
+  credential can be bound through Crew's configuration at all.
+  Registration is configuration only — it never carries a provider
+  credential.
+
+### The Bedrock adapter package
+
+`packages/kirocrew-bedrock-acp` in this repository is a standalone
+package (its sole dependency is Boto3) implementing ACP v1 over stdio:
+`initialize`, `session/new` with a model config option built from the
+account catalogue, `session/set_config_option`, `session/prompt` as a
+ConverseStream loop (streamed text, tool calls surfaced as ACP
+`tool_call` updates, `session/request_permission` before any MCP tool
+runs, usage on the result), and `session/cancel`. Install it
+(`pip install kirocrew-bedrock-acp`, or from the package directory);
+its console entry point is `kirocrew-bedrock-acp`, which is the
+`command` the registration above declares. See the package's README
+for its flags (`--profile`, `--region`, `--model`, `--models`).
+
+**Credential posture.** Signing happens in the adapter process, so
+the adapter resolves the full AWS SDK credential chain itself:
+named profiles, `credential_process` helpers, static keys, and
+session tokens all work the way Boto3 resolves them, selected by the
+ordinary SDK environment the operator sets outside Crew — the
+registration's `AWS_PROFILE` binding above selects the profile, and
+that name is all Crew's configuration ever holds. Per the environment
+rules, no credential value can arrive through Crew instead.
+
+**Listed is not the same as invocable,** on this route exactly as on
+the native provider: the catalogue is `ListFoundationModels` joined
+with `ListInferenceProfiles` — bare ids offered only where the model
+supports on-demand inference, ACTIVE profile ids offered verbatim —
+and whether a listed model or profile can actually be invoked also
+depends on the account's model access and entitlements, which
+discovery does not decide. An invoke-time failure is surfaced as-is;
+the adapter never substitutes a different model silently.
+
+### Verified behaviour
+
+- 730 tests pass on the affected selection (baseline 455 before the
+  change), covering the id grammar and collision rules, every
+  environment refusal, and each seam's answer from a declaration.
+- The test suite registers a second, unrelated ACP agent through the
+  same configuration surface, in the same call as the Bedrock entry —
+  a different permission kind (`seeded`, with verification), a
+  different credential posture (`masked`, with its own leaf), and MCP
+  withheld — and every seam answers each id from its own declaration.
+- Live against a real AWS account in us-west-2: the adapter's
+  catalogue listed 151 models; a Crew session selecting the
+  registered `bedrock` backend completed a turn on Amazon Nova Pro;
+  and a DeepSeek v3.2 turn completed through the adapter.
+
+### Limits
+
+- **Registration expresses facts, not behaviour.** A command, env
+  bindings, an option name, credential leaves. An agent whose
+  differences are behaviour — a gate extension injected into its
+  process, a bespoke read-back, launch files written per session —
+  still takes a code harness.
+- **Declared postures include unenforced ones, labelled as such.** A
+  `seeded` registration without a verify block, and an `asks`
+  registration, rely on the agent's own asking; the backend card and
+  the record say so rather than presenting them as enforced.
+- **The adapter is a separate package to install.** The install probe
+  names the remedy when its command is missing, but Crew does not
+  install it.
+- **Conversational models only,** as on the other Bedrock routes: the
+  Converse surface. Embedding, image, and speech models are separate
+  APIs with no chat surface.
+
+## Choosing a solution
+
+The three programme solutions integrate Bedrock at three different
+depths. They are alternatives, not layers: pick by the shape of the
+job.
+
+|  | Solution 1 — Native Bedrock provider (PR #40) | Solution 4 — Custom backend registration with the Bedrock adapter (PR #44) | Solution 3 — Local router (Discussion #43) |
+| --- | --- | --- | --- |
+| **Integration depth** | Deepest: a third value on the provider axis. The gateway itself calls the Converse API; there is no harness process in the session. | Harness depth: a real ACP agent in the session, registered by configuration. Crew's session, approval, and record machinery applies as for any backend. | Shallowest in Crew: no Crew code changes at all. A local OpenAI-compatible endpoint the harness is pointed at. |
+| **Credential posture** | The gateway resolves the full AWS chain and verifies the identity with STS at session start; the gateway process holds a live AWS identity. | The adapter resolves the full AWS chain inside its own process, under the declared `adapter_chain` posture; Crew's configuration holds names only, and its environment rules refuse AWS credential names outright. | The router process resolves the chain; the harness child holds only the router's own local key. |
+| **Translation cost** | None: native Converse / ConverseStream, with guardrails, usage, and cost recorded per turn. | None on the provider side: the adapter speaks Converse natively, its catalogue is discovered live, and usage is reported on the result. | Real: requests and responses are translated through the OpenAI shape twice. Provider capabilities with no OpenAI-shape equivalent are dropped or approximated, cost mapping is approximate, and model metadata is operator-declared. |
+| **Maintenance** | Crew carries the provider: catalogue overlay, credential-chain behaviour, and Converse changes are the fork's to maintain. | Crew carries one generic mechanism for every registered agent; the adapter package carries Bedrock. Registering the next agent is configuration. | The operator carries the router: a separate process to install, start, and restart, on the path of every model call. |
+
+**Use the native provider** when Bedrock is a primary route and the
+gateway-side posture is acceptable: the deepest integration, live
+catalogue discovery, per-turn cost records, and no extra process to
+run. **Use registration with the adapter** when the session should
+stay a harness session — or when the agent being registered is not
+Bedrock at all: the same surface registers any ACP agent, which no
+other solution here does. **Use the router** when several local tools
+should share one endpoint and one credential source, when the front
+is any OpenAI-compatible client rather than Crew specifically, or
+when no Crew change of any kind is available to you.
+
+Two further routes remain documented above as additional options: the
+OpenCode `.aws/config` carve-out (Solution 2), when the session is an
+OpenCode session and a `credential_process` profile fits; and the
+Claude profile route (below), when the models wanted are Claude
+models and the Claude backend is already the session's harness.
+
 ## Also available today — the Claude profile route
 
 For Claude models specifically, the Claude backend reaches Bedrock with

@@ -1,10 +1,10 @@
 # Evidence — KiroCrew PR #25 — Diff-Scan
 
-Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `6fa0a6f3d1c42b6879825e11079e19a6af4a074c` · Pipeline run: 43219363410
+Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `d2385e3c113516af4abefafbdf7a991ca048a069` · Pipeline run: 43980034240
 
 ## Claim 23: Diff scan
 
-**Result: MATCH.** Pre-publication scan of this PR's diff (2 files changed): no flagged content found.
+**Result: MATCH.** Pre-publication scan of this PR's diff (3 files changed): no flagged content found.
 
 | | |
 |---|---|
@@ -12,6 +12,6 @@ Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-
 | Observed | no flagged content |
 
 ```text
-diff-scan: files changed 2; flagged content: none
+diff-scan: files changed 3; flagged content: none
 ```
 

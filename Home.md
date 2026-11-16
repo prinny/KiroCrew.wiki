@@ -11,7 +11,7 @@ This wiki documents a fork of the upstream KiroCrew project. The fork has two ai
 | --- | --- |
 | Phase 1 | Complete — gate passed 2026-11-12 |
 | Phase 2 | In progress |
-| Active blocker | [PR #25](https://github.com/prinny/KiroCrew/pull/25) — changes requested; blocked on the website iframe patch rework tracked in [Issue #26](https://github.com/prinny/KiroCrew/issues/26) |
+| Active blocker | [PR #25](https://github.com/prinny/KiroCrew/pull/25) — the website iframe patch rework tracked in [Issue #26](https://github.com/prinny/KiroCrew/issues/26) is complete and validated; the PR remains open pending restoration of GitHub Actions on this fork and a fresh review |
 
 ## How this project is run
 

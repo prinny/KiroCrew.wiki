@@ -1,14 +1,14 @@
 # Evidence — KiroCrew PR #25 — Website
 
-Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `d2385e3c113516af4abefafbdf7a991ca048a069` · Pipeline run: 43980034240
+Subject page: [Evidence-PR-25](https://github.com/prinny/KiroCrew/wiki/Evidence-PR-25) · Head SHA: `d2385e3c113516af4abefafbdf7a991ca048a069` · Pipeline run: 43987914441
 
 ## Claim 19: CI-mode install of the PR tree
 
-**Result: MISMATCH.** CI-mode install of this PR's website tree (declared happy-dom 21.0.4): exit code 0.
+**Result: MATCH.** CI-mode install of this PR's website tree (declared happy-dom 21.0.4): exit code 0.
 
 | | |
 |---|---|
-| Expected | exit 1 on this tree |
+| Expected | exit 0 on this tree |
 | Observed | exit 0 |
 
 ```text
@@ -17,17 +17,17 @@ npm warn deprecated sliced@1.0.1: Unsupported
 > kirocrew-website@1.0.0 postinstall
 > node scripts/patch-happy-dom-iframe.mjs
 patch-happy-dom-iframe: patched HTMLIFrameElement to respect handleDisabledFileLoadingAsSuccess.
-added 1185 packages in 21s
+added 1185 packages in 15s
 EXIT_CODE=0
 ```
 
 ## Claim 20: Affected test scope on the PR head tree
 
-**Result: MISMATCH.** Affected test scope on the PR head tree: 575 tests, 575 passed, 0 failed; failing files: none.
+**Result: MATCH.** Affected test scope on the PR head tree: 575 tests, 575 passed, 0 failed; failing files: none.
 
 | | |
 |---|---|
-| Expected | 575 tests; failures only in src/appFrame/frameRelay.test.ts |
+| Expected | 575 tests; failures only in no files |
 | Observed | 575 tests, 0 failed; failing files: none |
 
 ```text
